@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>美甲明細網站</title>
+<style>
+  :root{
+    --bg1:#eef5ee;
+    --bg2:#dde9dc;
+    --card:rgba(255,255,255,.82);
+    --text:#111;
+    --muted:#5f685f;
+    --line:rgba(17,17,17,.12);
+    --shadow:0 10px 26px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(circle at 10% 10%, rgba(255,255,255,.45), transparent 25%),
+      radial-gradient(circle at 90% 15%, rgba(255,255,255,.30), transparent 28%),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    min-height:100vh;
+    padding:16px;
+  }
+  .wrap{max-width:480px;margin:0 auto}
+  .page{display:none}
+  .page.active{display:block}
+  .card{
+    background:var(--card);
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:22px;
+    padding:18px 16px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  h1{margin:0 0 6px;font-size:28px}
+  h2{margin:0 0 12px;font-size:18px}
+  .sub{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+  .label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+  input[type="text"],input[type="date"],input[type="number"],textarea,select{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:15px;
+    padding:13px 14px;
+    font-size:16px;
+    background:#fff;
+    color:var(--text);
+    outline:none;
+    margin-bottom:12px;
+  }
+  textarea{min-height:88px;resize:vertical}
+  .item{
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px;
+    margin-bottom:10px;
+    background:rgba(255,255,255,.58);
+  }
+  .top{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .top input[type="checkbox"]{
+    width:22px;
+    height:22px;
+    margin-top:1px;
+    accent-color:#9fb09d;
+    flex:0 0 auto;
+  }
+  .name{font-size:16px;font-weight:700;line-height:1.35}
+  .price{font-size:14px;color:var(--muted);margin-top:4px}
+  .helper{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .extra{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed rgba(17,17,17,.1);
+  }
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 110px;
+    gap:10px;
+  }
+  .btns{display:flex;gap:10px;margin-top:6px}
+  button{
+    width:100%;
+    border:none;
+    border-radius:18px;
+    padding:15px 16px;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .black{background:#111;color:#fff}
+  .white{background:#fff;color:#111;border:1px solid var(--line)}
+  .pill{
+    display:inline-block;
+    padding:7px 10px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    font-size:12px;
+    color:var(--muted);
+    margin:0 6px 8px 0;
+    background:rgba(255,255,255,.65);
+  }
+  .sumrow{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .sumrow:last-child{border-bottom:none}
+  .sumname{font-size:15px;line-height:1.45}
+  .sumprice{font-size:15px;font-weight:800;white-space:nowrap}
+  .total{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:14px;
+    margin-top:12px;
+    border-top:1.5px solid rgba(17,17,17,.18);
+    font-size:20px;
+    font-weight:900;
+  }
+  .meta{font-size:14px;color:var(--muted);line-height:1.7}
+  .notebox{
+    margin-top:12px;
+    background:rgba(255,255,255,.6);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px 14px;
+    white-space:pre-wrap;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+  }
+  .empty{padding:14px 0;color:var(--muted);text-align:center}
+  @media (max-width:380px){
+    .row2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="page1" class="page active">
+    <div class="card">
+      <h1>美甲明細</h1>
+      <p class="sub">這版我改成更穩定的版本了　下一頁可以直接切換　補甲和延甲的數量也會直接顯示</p>
+    </div>
+
+    <div class="card">
+      <h2>基本資訊</h2>
+      <label class="label">客人名字</label>
+      <input id="customerName" type="text" placeholder="例如：小安">
+      <label class="label">施作日期</label>
+      <input id="serviceDate" type="date">
+      <label class="label">備註</label>
+      <textarea id="note" placeholder="例如：七天內可免費微調"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>凝膠</h2>
+
+      <div class="item">
+        <div class="top">
+          <input id="singleColor" type="checkbox">
+          <div>
+            <div class="name">單色</div>
+            <div class="price">NT$ 800　跳色 +50 / 次</div>
+          </div>
+        </div>
+        <div class="extra">
+          <div class="row2">
+            <div>
+              <label class="label">單色價格</label>
+              <input id="singleColorPrice" type="number" value="800" min="800" step="50">
+            </div>
+            <div>
+              <label class="label">跳色次數</label>
+              <select id="singleAccentQty">
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                <option value="6">6</option><option value="7">7</option><option value="8">8</option>
+                <option value="9">9</option><option value="10">10</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="top">
+          <input id="catEye" type="checkbox">
+          <div>
+            <div class="name">貓眼、魔鏡粉</div>
+            <div class="price">NT$ 900 起</div>
+            <div class="helper">可自行輸入實際價格</div>
+          </div>
+        </div>
+        <div class="extra">
+          <label class="label">實際價格</label>
+          <input id="catEyePrice" type="number" value="900" min="900" step="50">
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="top">
+          <input id="freestyle" type="checkbox">
+          <div>
+            <div class="name">自由發揮</div>
+            <div class="price">NT$ 1000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="top">
+          <input id="design" type="checkbox">
+          <div>
+            <div class="name">款式</div>
+            <div class="price">NT$ 1100 起</div>
+            <div class="helper">可自行輸入實際價格</div>
+          </div>
+        </div>
+        <div class="extra">
+          <label class="label">實際價格</label>
+          <input id="designPrice" type="number" value="1100" min="1100" step="50">
+        </div>
+      </div>
+
+      <div class="item"><div class="top"><input id="partialBlend" type="checkbox"><div><div class="name">局部暈染</div><div class="price">+ NT$ 50</div></div></div></div>
+      <div class="item"><div class="top"><input id="partial3d" type="checkbox"><div><div class="name">局部立體</div><div class="price">+ NT$ 50</div></div></div></div>
+      <div class="item"><div class="top"><input id="fullBlend" type="checkbox"><div><div class="name">全手暈染</div><div class="price">+ NT$ 100</div></div></div></div>
+      <div class="item"><div class="top"><input id="full3d" type="checkbox"><div><div class="name">全手立體</div><div class="price">+ NT$ 100</div></div></div></div>
+    </div>
+
+    <div class="card">
+      <h2>卸甲 / 補甲</h2>
+      <div class="item"><div class="top"><input id="removeOwn" type="checkbox"><div><div class="name">本店卸甲</div><div class="price">NT$ 200</div></div></div></div>
+      <div class="item"><div class="top"><input id="removeOther" type="checkbox"><div><div class="name">他店卸甲</div><div class="price">NT$ 300</div></div></div></div>
+      <div class="item"><div class="top"><input id="removeOnly" type="checkbox"><div><div class="name">本店純卸甲</div><div class="price">NT$ 500</div></div></div></div>
+
+      <div class="item">
+        <div class="top">
+          <input id="extension" type="checkbox">
+          <div>
+            <div class="name">甲片延甲</div>
+            <div class="price">+ NT$ 100 / 一指</div>
+          </div>
+        </div>
+        <div class="extra">
+          <label class="label">延甲數量</label>
+          <select id="extensionQty">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="top">
+          <input id="repair" type="checkbox">
+          <div>
+            <div class="name">補甲</div>
+            <div class="price">+ NT$ 50 / 一指</div>
+          </div>
+        </div>
+        <div class="extra">
+          <label class="label">補甲數量</label>
+          <select id="repairQty">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>說明</h2>
+      <span class="pill">皆含前置保養</span>
+      <span class="pill">不接受帶圖報價</span>
+      <span class="pill">依現場情況調整</span>
+      <div class="btns">
+        <button type="button" class="black" onclick="goSummary()">下一頁</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="page2" class="page">
+    <div class="card">
+      <h1 style="font-size:24px;margin:0 0 10px;">今日施作明細</h1>
+      <div class="meta" id="metaBox"></div>
+      <div id="summaryList"></div>
+      <div class="total">
+        <span>總金額</span>
+        <span id="totalPrice">NT$ 0</span>
+      </div>
+      <div id="noteBox" class="notebox" style="display:none;"></div>
+      <div class="btns">
+        <button type="button" class="white" onclick="goBack()">上一頁</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+function n(id, fallback){
+  const el = document.getElementById(id);
+  if(!el) return fallback;
+  const v = parseInt(el.value, 10);
+  return Number.isFinite(v) ? v : fallback;
+}
+function checked(id){
+  const el = document.getElementById(id);
+  return !!(el && el.checked);
+}
+function money(v){
+  return "NT$ " + v.toLocaleString("zh-Hant-TW");
+}
+
+function getRows(){
+  let rows = [];
+  let total = 0;
+
+  if(checked("singleColor")){
+    const base = n("singleColorPrice", 800);
+    rows.push({name:"單色", price:base});
+    total += base;
+
+    const accent = n("singleAccentQty", 0);
+    if(accent > 0){
+      const p = accent * 50;
+      rows.push({name:"跳色加價 × " + accent, price:p});
+      total += p;
+    }
+  }
+
+  if(checked("catEye")){
+    const p = n("catEyePrice", 900);
+    rows.push({name:"貓眼、魔鏡粉", price:p});
+    total += p;
+  }
+
+  if(checked("freestyle")){
+    rows.push({name:"自由發揮", price:1000});
+    total += 1000;
+  }
+
+  if(checked("design")){
+    const p = n("designPrice", 1100);
+    rows.push({name:"款式", price:p});
+    total += p;
+  }
+
+  const fixed = {
+    partialBlend:["局部暈染",50],
+    partial3d:["局部立體",50],
+    fullBlend:["全手暈染",100],
+    full3d:["全手立體",100],
+    removeOwn:["本店卸甲",200],
+    removeOther:["他店卸甲",300],
+    removeOnly:["本店純卸甲",500]
+  };
+
+  Object.keys(fixed).forEach(id=>{
+    if(checked(id)){
+      rows.push({name:fixed[id][0], price:fixed[id][1]});
+      total += fixed[id][1];
+    }
+  });
+
+  if(checked("extension")){
+    const qty = n("extensionQty", 1);
+    const p = qty * 100;
+    rows.push({name:"甲片延甲 × " + qty, price:p});
+    total += p;
+  }
+
+  if(checked("repair")){
+    const qty = n("repairQty", 1);
+    const p = qty * 50;
+    rows.push({name:"補甲 × " + qty, price:p});
+    total += p;
+  }
+
+  return {rows, total};
+}
+
+function goSummary(){
+  const data = getRows();
+  const list = document.getElementById("summaryList");
+  const meta = document.getElementById("metaBox");
+  const name = document.getElementById("customerName").value.trim() || "未填寫";
+  const date = document.getElementById("serviceDate").value || "未填寫";
+  const note = document.getElementById("note").value.trim();
+
+  meta.innerHTML = "客人名字：" + name + "<br>施作日期：" + date;
+  list.innerHTML = "";
+
+  if(data.rows.length === 0){
+    list.innerHTML = '<div class="empty">目前還沒有勾選施作項目</div>';
+  }else{
+    data.rows.forEach(row=>{
+      const div = document.createElement("div");
+      div.className = "sumrow";
+      div.innerHTML = '<div class="sumname">' + row.name + '</div><div class="sumprice">' + money(row.price) + '</div>';
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById("totalPrice").textContent = money(data.total);
+
+  const noteBox = document.getElementById("noteBox");
+  if(note){
+    noteBox.style.display = "block";
+    noteBox.textContent = "備註：\n" + note;
+  }else{
+    noteBox.style.display = "none";
+    noteBox.textContent = "";
+  }
+
+  document.getElementById("page1").classList.remove("active");
+  document.getElementById("page2").classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function goBack(){
+  document.getElementById("page2").classList.remove("active");
+  document.getElementById("page1").classList.add("active");
+  window.scrollTo(0,0);
+}
+
+(function setToday(){
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  const dd = String(d.getDate()).padStart(2,"0");
+  document.getElementById("serviceDate").value = yyyy + "-" + mm + "-" + dd;
+})();
+</script>
+</body>
+</html>
